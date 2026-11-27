@@ -5,8 +5,8 @@
 <h1 align="center">Blood of Heroes (Forever)</h1>
 
 <p align="center">
-  <strong>Every Blood of Heroes spawn point on your world map.</strong><br>
-  <em>Tous les points d'apparition du Sang des héros sur votre carte.</em>
+  <strong>Every Blood of Heroes spawn in the Plaguelands, and an optimized loop to farm them.</strong><br>
+  <em>Tous les points du Sang des héros dans les Maleterres, et une boucle optimisée pour les farmer.</em>
 </p>
 
 <p align="center">
@@ -15,16 +15,20 @@
 
 ## English
 
-Blood of Heroes shows where Blood of Heroes can spawn in the Eastern and Western Plaguelands, right on your world map. No more alt-tabbing to a guide while you farm.
+Blood of Heroes shows where Blood of Heroes can spawn in the Western and Eastern Plaguelands, and walks you through all of them on an optimized loop.
 
 ### Features
 
-- **188 spawn points:** 68 in the Western Plaguelands and 120 in the Eastern Plaguelands.
-- **On the world map:** a pin at each location, with a tooltip.
-- **Adjustable pins:** pick a pin size between 4 and 24.
-- **Options panel:** turn the pins on or off and set their size in the game's AddOns settings.
-- **Standalone:** no dependencies, no WeakAuras or TomTom needed.
-- **English and French:** the addon follows your game language.
+- **171 real WoW Forever spawns**, taken from the server's own data (Western Plaguelands, Eastern Plaguelands and the Tirisfal border).
+- **Optimized farming loop:** one closed route through every spot, shorter than a plain nearest-spot path.
+- **Line pathing:** the route walks around the mountains instead of cutting through them.
+- **World map:** spawn pins, the loop with animated chevrons, and your path to the next spot.
+- **Minimap:** spawn pins and a flowing trail toward the next spot.
+- **Navigation window:** an arrow toward the next spot (green when you face it), walking distance, lap progress, Skip / Reverse / Nearest.
+- **Checked spots:** greyed out and skipped for a few minutes once you pass by.
+- **Statistics:** looted per session, rate per hour, best spots.
+- **Two themes:** Forever (the game's interface, by default) or Default (custom look).
+- **Language:** Auto, English or French, from the main window.
 
 ### Installation
 
@@ -34,10 +38,13 @@ Copy the `Blood_of_Heroes_Forever` folder into `Interface\AddOns`, then restart 
 
 | Command | What it does |
 |---|---|
-| `/boh` | Show or hide the pins |
-| `/boh on` / `/boh off` | Show or hide the pins |
-| `/boh size N` | Set the pin size (4 to 24) |
-| `/boh debug` | Print debug information when you open the map |
+| `/boh` | Open the window |
+| `/boh route` / `/boh stop` | Start or stop the loop |
+| `/boh skip` / `/boh reverse` / `/boh nearest` | Next spot, other direction, restart from the nearest spot |
+| `/boh zone` / `/boh both` | Loop the current zone or both Plaguelands |
+| `/boh reset` | Clear the checked spots |
+| `/boh on` / `/boh off` | Show or hide the map pins |
+| `/boh size N` | Set the map pin size |
 
 ### Copyright
 
@@ -47,16 +54,20 @@ Copyright (c) 2026 Daeler. All rights reserved.
 
 ## Français
 
-Blood of Heroes affiche les endroits où le Sang des héros peut apparaître dans les Maleterres de l'Est et de l'Ouest, directement sur la carte du monde. Plus besoin de passer sur un guide pendant que vous farmez.
+Blood of Heroes affiche les endroits où le Sang des héros peut apparaître dans les Maleterres de l'Ouest et de l'Est, et vous les fait parcourir sur une boucle optimisée.
 
 ### Fonctionnalités
 
-- **188 points d'apparition :** 68 dans les Maleterres de l'Ouest et 120 dans les Maleterres de l'Est.
-- **Sur la carte du monde :** un point à chaque emplacement, avec une infobulle.
-- **Taille réglable :** choisissez une taille de point entre 4 et 24.
-- **Panneau d'options :** activez ou désactivez les points et réglez leur taille dans les options AddOns du jeu.
-- **Autonome :** aucune dépendance, ni WeakAuras ni TomTom.
-- **Français et anglais :** l'addon suit la langue de votre jeu.
+- **171 vrais points de WoW Forever**, tirés des données du serveur (Maleterres de l'Ouest, de l'Est et la bordure de Tirisfal).
+- **Boucle de farm optimisée :** une route fermée qui passe par tous les points, plus courte qu'un simple parcours au plus proche.
+- **Line pathing :** la route contourne les montagnes au lieu de les traverser.
+- **Carte du monde :** les points, la boucle avec des chevrons animés, et votre chemin vers le prochain point.
+- **Minicarte :** les points et une traînée animée vers le prochain point.
+- **Fenêtre de navigation :** une flèche vers le prochain point (verte quand vous lui faites face), distance à pied, progression du tour, Passer / Inverser / Plus proche.
+- **Points vérifiés :** grisés et sautés quelques minutes une fois passés.
+- **Statistiques :** ramassés par session, taux par heure, meilleurs points.
+- **Deux thèmes :** Forever (l'interface du jeu, par défaut) ou Par défaut (look personnalisé).
+- **Langue :** Auto, anglais ou français, depuis la fenêtre principale.
 
 ### Installation
 
@@ -66,10 +77,13 @@ Copiez le dossier `Blood_of_Heroes_Forever` dans `Interface\AddOns`, puis relanc
 
 | Commande | Effet |
 |---|---|
-| `/boh` | Afficher ou masquer les points |
-| `/boh on` / `/boh off` | Afficher ou masquer les points |
-| `/boh size N` | Régler la taille des points (4 à 24) |
-| `/boh debug` | Afficher des informations de débogage à l'ouverture de la carte |
+| `/boh` | Ouvrir la fenêtre |
+| `/boh route` / `/boh stop` | Lancer ou arrêter la boucle |
+| `/boh skip` / `/boh reverse` / `/boh nearest` | Point suivant, autre sens, repartir du point le plus proche |
+| `/boh zone` / `/boh both` | Boucle sur la zone actuelle ou les deux Maleterres |
+| `/boh reset` | Effacer les points vérifiés |
+| `/boh on` / `/boh off` | Afficher ou masquer les points sur la carte |
+| `/boh size N` | Régler la taille des points sur la carte |
 
 ### Droits d'auteur
 

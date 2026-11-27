@@ -1,0 +1,86 @@
+-- Blood of Heroes (Forever): texts. English strings are the keys; French on a frFR client.
+local _, ns = ...
+
+ns.LANG = GetLocale()
+function ns.FontPath() return STANDARD_TEXT_FONT end
+
+local FR = {
+  ["%d spawn points here"] = "%d points d'apparition ici",
+  ["%d yd"] = "%d m",
+  ["%s: %d spots, %d yards per lap"] = "%s : %d points, %d m par tour",
+  ["A spot counts as checked once you get this close to it."] = "Un point compte comme vérifié dès que vous passez à cette distance.",
+  ["Best spots"] = "Meilleurs points",
+  ["Both Plaguelands in one loop"] = "Les deux Maleterres en une seule boucle",
+  ["Both Plaguelands"] = "Les deux Maleterres",
+  ["Both zones"] = "Les deux zones",
+  ["Check radius (yards)"] = "Rayon de vérification (mètres)",
+  ["Checked - back in %d:%02d"] = "Vérifié - revient dans %d:%02d",
+  ["Checked spots are greyed out and skipped by the loop for this long."] = "Les points vérifiés sont grisés et sautés par la boucle pendant cette durée.",
+  ["Checked spots skipped for (minutes)"] = "Points vérifiés sautés pendant (minutes)",
+  ["Click: go there next"] = "Clic : y aller ensuite",
+  ["Current zone"] = "Zone actuelle",
+  ["Default"] = "Par défaut",
+  ["Display"] = "Affichage",
+  ["East"] = "Est",
+  ["Left-click: open the window"] = "Clic gauche : ouvrir la fenêtre",
+  ["Loop"] = "Boucle",
+  ["Looted here: %d"] = "Ramassé ici : %d",
+  ["Looted: %d   %.1f/h   %s"] = "Ramassés : %d   %.1f/h   %s",
+  ["Mark this spot as checked and go to the next one"] = "Marquer ce point comme vérifié et passer au suivant",
+  ["Minimap button"] = "Bouton de la minicarte",
+  ["Navigation arrow window"] = "Fenêtre de la flèche de navigation",
+  ["Nearest"] = "Plus proche",
+  ["Next spot"] = "Prochain point",
+  ["No Blood of Heroes looted yet."] = "Aucun Blood of Heroes ramassé pour l'instant.",
+  ["Open the window"] = "Ouvrir la fenêtre",
+  ["Reset checked spots"] = "Réinitialiser les points vérifiés",
+  ["Reset"] = "Remise à zéro",
+  ["Restart the loop from the nearest spot"] = "Reprendre la boucle au point le plus proche",
+  ["Reverse"] = "Inverser",
+  ["Right-click: mark as checked"] = "Clic droit : marquer comme vérifié",
+  ["Right-click: mark as not checked"] = "Clic droit : marquer comme non vérifié",
+  ["Right-click: start the route"] = "Clic droit : lancer la route",
+  ["Right-click: stop the route"] = "Clic droit : arrêter la route",
+  ["Route lines on the world map"] = "Tracé de la route sur la carte du monde",
+  ["Route on the minimap"] = "Route sur la minicarte",
+  ["Route on"] = "Route active",
+  ["Route unavailable: this client has no world position API."] = "Route indisponible : ce client n'a pas l'API de position.",
+  ["Route"] = "Route",
+  ["Session: |cffffa040%d|r looted   %.1f/h   %s"] = "Session : |cffffa040%d|r ramassés   %.1f/h   %s",
+  ["Skip"] = "Passer",
+  ["Sounds"] = "Sons",
+  ["Spawn icons on the minimap"] = "Icônes des points sur la minicarte",
+  ["Spawn icons on the world map"] = "Icônes des points sur la carte du monde",
+  ["Spot %d/%d"] = "Point %d/%d",
+  ["Spots checked this session: |cffffa040%d|r"] = "Points vérifiés cette session : |cffffa040%d|r",
+  ["Start the route"] = "Lancer la route",
+  ["Statistics"] = "Statistiques",
+  ["Stop the route"] = "Arrêter la route",
+  ["The Plaguelands you are in"] = "Les Maleterres où vous êtes",
+  ["The interface will be reloaded to apply the theme."] = "L'interface va être rechargée pour appliquer le thème.",
+  ["Theme"] = "Thème",
+  ["Language"] = "Langue",
+  ["Auto"] = "Auto",
+  ["Auto (game language)"] = "Auto (langue du jeu)",
+  ["The interface will be reloaded to apply the language."] = "L'interface va être rechargée pour appliquer la langue.",
+  ["Total looted: |cffffa040%d|r   (%s %d, %s %d)"] = "Total ramassé : |cffffa040%d|r   (%s %d, %s %d)",
+  ["Walk the loop the other way round"] = "Parcourir la boucle dans l'autre sens",
+  ["West"] = "Ouest",
+  ["World map icon size"] = "Taille des icônes sur la carte",
+  ["far away"] = "loin",
+  ["game interface"] = "interface du jeu",
+  ["icon size = %d"] = "taille des icônes = %d",
+  ["lap %d"] = "tour %d",
+  ["open the window"] = "ouvrir la fenêtre",
+  ["route started: %d spots, %d yards per lap."] = "route lancée : %d points, %d m par tour.",
+}
+
+local active = GetLocale() == "frFR" and FR or {}
+ns.L = setmetatable({}, { __index = function(_, k) return active[k] or k end })
+
+-- language chosen in the window: "auto" (the game's), "enUS" or "frFR"; set before any text is built
+function ns.SetLanguage(choice)
+  local lang = (choice == "enUS" or choice == "frFR") and choice or GetLocale()
+  ns.LANG = lang
+  active = lang == "frFR" and FR or {}
+end

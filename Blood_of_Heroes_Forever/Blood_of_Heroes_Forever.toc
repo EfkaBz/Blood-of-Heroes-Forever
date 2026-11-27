@@ -1,12 +1,33 @@
 ## Interface: 11508, 11509, 11601, 16001
 ## Title: Blood of Heroes (Forever)
-## Notes: Shows Blood of Heroes spawn points on the map (Eastern/Western Plaguelands). No dependencies.
-## Notes-frFR: Affiche les points de spawn de Blood of Heroes sur la carte (Maleterres de l'Est/Ouest). Ne depend d'aucun autre addon.
+## Notes: Blood of Heroes spawn points on the map (Eastern/Western Plaguelands) with an optimized farming loop, route lines on the map and minimap, and a navigation arrow.
+## Notes-frFR: Points d'apparition de Blood of Heroes sur la carte (Maleterres de l'Est/Ouest), boucle de farm optimisée, tracé sur la carte et la minicarte, flèche de navigation.
 ## Author: Daeler
-## Version: 1.0.1
+## Version: 2.2.0
+## X-Category: Map
 ## Category: Daeler Addons
 ## DefaultState: enabled
 ## IconTexture: Interface\AddOns\Blood_of_Heroes_Forever\Media\icon_blood_of_heroes_forever.png
-## SavedVariables: BloodOfHeroesForeverEnabled, BloodOfHeroesForeverPinSize
+## SavedVariables: BloodOfHeroesForeverDB, BloodOfHeroesForeverEnabled, BloodOfHeroesForeverPinSize
 
-Blood_of_Heroes_Forever.lua
+# Libraries
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+
+# Core
+Core\Locales.lua
+Core\Skin.lua
+Data\Spawns.lua
+Data\Barriers.lua
+Core\Core.lua
+Core\Pathing.lua
+Core\Route.lua
+
+# Modules
+Modules\WorldMap.lua
+Modules\Minimap.lua
+Modules\Tracker.lua
+Modules\Window.lua
+Modules\Broker.lua
