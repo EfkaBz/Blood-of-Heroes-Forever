@@ -3,7 +3,7 @@
 ## Notes: Blood of Heroes spawn points on the map (Eastern/Western Plaguelands) with an optimized farming loop, route lines on the map and minimap, and a navigation arrow.
 ## Notes-frFR: Points d'apparition de Blood of Heroes sur la carte (Maleterres de l'Est/Ouest), boucle de farm optimisée, tracé sur la carte et la minicarte, flèche de navigation.
 ## Author: Daeler
-## Version: 2.2.0
+## Version: 2.3.0
 ## X-Category: Map
 ## Category: Daeler Addons
 ## DefaultState: enabled
@@ -31,3 +31,4 @@ Modules\Minimap.lua
 Modules\Tracker.lua
 Modules\Window.lua
 Modules\Broker.lua
+Modules\Version.lua

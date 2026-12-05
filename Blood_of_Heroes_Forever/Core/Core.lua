@@ -134,5 +134,6 @@ f:SetScript("OnEvent", function(_, event, arg1)
     ns.InitMinimap()
     ns.InitBroker()
     ns.InitSettingsPanel()
+    ns.InitVersion()
   end
 end)

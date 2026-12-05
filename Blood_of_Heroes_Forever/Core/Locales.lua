@@ -72,6 +72,12 @@ local FR = {
   ["icon size = %d"] = "taille des icônes = %d",
   ["lap %d"] = "tour %d",
   ["open the window"] = "ouvrir la fenêtre",
+  ["All settings are in the addon window. You can also open it with /boh."] = "Tous les réglages sont dans la fenêtre de l'addon. Vous pouvez aussi l'ouvrir avec /boh.",
+  ["a new version is available on CurseForge (v%s, you have v%s)."] = "une nouvelle version est disponible sur CurseForge (v%s, vous avez la v%s).",
+  ["version %s - new version alert: %s"] = "version %s - alerte de nouvelle version : %s",
+  ["|cff00ff00on|r"] = "|cff00ff00activée|r",
+  ["|cffff5555off|r"] = "|cffff5555désactivée|r",
+  ["new version alert"] = "alerte de nouvelle version",
   ["route started: %d spots, %d yards per lap."] = "route lancée : %d points, %d m par tour.",
 }
 

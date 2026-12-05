@@ -45,6 +45,7 @@ Copy the `Blood_of_Heroes_Forever` folder into `Interface\AddOns`, then restart 
 | `/boh reset` | Clear the checked spots |
 | `/boh on` / `/boh off` | Show or hide the map pins |
 | `/boh size N` | Set the map pin size |
+| `/boh version [on\|off]` | Show the version, turn the new version alert on or off |
 
 ### Copyright
 
@@ -84,6 +85,7 @@ Copiez le dossier `Blood_of_Heroes_Forever` dans `Interface\AddOns`, puis relanc
 | `/boh reset` | Effacer les points vérifiés |
 | `/boh on` / `/boh off` | Afficher ou masquer les points sur la carte |
 | `/boh size N` | Régler la taille des points sur la carte |
+| `/boh version [on\|off]` | Afficher la version, activer ou couper l'alerte de nouvelle version |
 
 ### Droits d'auteur
 

@@ -55,23 +55,50 @@ function ns.InitBroker()
 end
 
 -- Game settings > AddOns: a page with a button that opens the window -------------
-function ns.InitSettingsPanel()
-  if not (Settings and Settings.RegisterCanvasLayoutCategory) then return end
-  local panel = CreateFrame("Frame")
-  panel.name = "Blood of Heroes"
+local function closeGameSettings()
+  if InCombatLockdown() then return end
+  if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
+  if InterfaceOptionsFrame and InterfaceOptionsFrame:IsShown() then HideUIPanel(InterfaceOptionsFrame) end
+  if GameMenuFrame and GameMenuFrame:IsShown() then HideUIPanel(GameMenuFrame) end
+end
+
+local function buildSettingsPanel(panel)
+  local logo = S.Icon(panel, 40)
+  logo:SetPoint("TOPLEFT", 16, -16)
+  logo.tex:SetTexture(ns.ADDON_ICON)
+  logo.tex:SetTexCoord(0, 1, 0, 1)
   local title = S.Text(panel, 18, "gold")
-  title:SetPoint("TOPLEFT", 16, -16)
-  title:SetText("Blood of Heroes (Forever)  |cffa6857b" .. ns.VERSION .. "|r")
+  title:SetPoint("LEFT", logo, "RIGHT", 12, 4)
+  title:SetText(NAME)
+  local version = S.Text(panel, 12, "muted")
+  version:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -3)
+  version:SetText("v" .. ns.VERSION)
+
+  local hint = S.Text(panel, 13, "text")
+  hint:SetPoint("TOPLEFT", logo, "BOTTOMLEFT", 0, -18)
+  hint:SetPoint("RIGHT", panel, "RIGHT", -16, 0)
+  hint:SetJustifyH("LEFT")
+  hint:SetText(L["All settings are in the addon window. You can also open it with /boh."])
+
   local open = S.Button(panel, L["Open the window"], 200, 28, function()
-    if SettingsPanel and SettingsPanel:IsShown() and not InCombatLockdown() then HideUIPanel(SettingsPanel) end
+    closeGameSettings()
     ns.ToggleWindow(true)
   end, true)
-  open:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -16)
-  local help = S.Text(panel, 12, "muted")
-  help:SetPoint("TOPLEFT", open, "BOTTOMLEFT", 0, -12)
-  help:SetText("/boh")
-  local category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
-  Settings.RegisterAddOnCategory(category)
+  open:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -14)
+end
+
+function ns.InitSettingsPanel()
+  local panel = CreateFrame("Frame")
+  panel.name = NAME
+  panel:SetScript("OnShow", function(self)
+    if not self.built then self.built = true; buildSettingsPanel(self) end -- built late: theme and language are loaded
+  end)
+  if Settings and Settings.RegisterCanvasLayoutCategory then
+    local category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
+    Settings.RegisterAddOnCategory(category)
+  elseif InterfaceOptions_AddCategory then
+    InterfaceOptions_AddCategory(panel)
+  end
 end
 
 -- Slash commands -------------------------------------------------------------
@@ -79,7 +106,10 @@ SLASH_BLOODOFHEROESFOREVER1 = "/boh"
 SlashCmdList.BLOODOFHEROESFOREVER = function(msg)
   msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
   local size = msg:match("^size%s+(%d+)$")
-  if size then
+  local verArg = msg:match("^version%s*(%a*)$")
+  if verArg then
+    ns.VersionCommand(verArg)
+  elseif size then
     ns.db.pinSize = tonumber(size)
     ns.db.pinSize = ns.PinSize()
     ns.Print(L["icon size = %d"]:format(ns.db.pinSize))
@@ -105,6 +135,7 @@ SlashCmdList.BLOODOFHEROESFOREVER = function(msg)
   elseif msg == "help" then
     ns.Print("/boh - " .. L["open the window"])
     ns.Print("/boh route | stop | skip | reverse | nearest | zone | both | reset | on | off | size N")
+    ns.Print("/boh version [on|off] - " .. L["new version alert"])
   else
     ns.ToggleWindow()
   end
