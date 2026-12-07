@@ -13,6 +13,16 @@
   <a href="#english">English</a> · <a href="#français">Français</a>
 </p>
 
+<p align="center">
+  <img src="screenshots/01_banner.jpg" alt="Blood of Heroes Forever" width="900">
+</p>
+
+<p align="center">
+  <img src="screenshots/02_world_map.jpg" alt="World map" width="32%">
+  <img src="screenshots/03_navigation.jpg" alt="Navigation" width="32%">
+  <img src="screenshots/04_settings.jpg" alt="Settings" width="32%">
+</p>
+
 ## English
 
 Blood of Heroes shows where Blood of Heroes can spawn in the Western and Eastern Plaguelands, and walks you through all of them on an optimized loop.
