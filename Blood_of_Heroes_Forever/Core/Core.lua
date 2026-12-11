@@ -98,6 +98,8 @@ function ns.PlayerWorldPos()
 end
 
 function ns.ZoneName(mapID)
+  local own = ns.LocalZoneName and ns.LocalZoneName(mapID)
+  if own then return own end
   local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
   return info and info.name or tostring(mapID)
 end
