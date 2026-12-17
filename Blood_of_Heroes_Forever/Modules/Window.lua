@@ -116,15 +116,15 @@ local function check(body, y, label, key, invert, help, after)
   return c
 end
 
-local function slider(body, y, label, min, max, key, after)
-  local s = S.Slider(body, INNER - 12, min, max, label, function(v)
+local function slider(body, y, label, min, max, key, after, x, width)
+  local s = S.Slider(body, width or (INNER - 12), min, max, label, function(v)
     if ns.db[key] ~= v then
       ns.db[key] = v
       if after then after(v) end
       ns.Refresh()
     end
   end)
-  s:SetPoint("TOPLEFT", 6, -(y + 18))
+  s:SetPoint("TOPLEFT", x or 6, -(y + 18))
   s.refresh = function() s:SetValue(ns.db[key]) end
   controls[#controls + 1] = s
   return s
@@ -237,10 +237,13 @@ local function create()
   -- Display ---------------------------------------------------------------
   addSection("display", L["Display"], 232, function(b)
     check(b, 4, L["Spawn icons on the world map"], "pins")
-    slider(b, 30, L["World map icon size"], ns.MIN_PIN_SIZE, ns.MAX_PIN_SIZE, "pinSize")
-    check(b, 82, L["Route lines on the world map"], "mapRoute")
-    check(b, 108, L["Route on the minimap"], "minimapRoute")
-    check(b, 134, L["Spawn icons on the minimap"], "minimapPins")
+    check(b, 30, L["Spawn icons on the minimap"], "minimapPins")
+    -- both icon sizes side by side
+    local half = (INNER - 12 - 20) / 2
+    slider(b, 56, L["World map icon size"], ns.MIN_PIN_SIZE, ns.MAX_PIN_SIZE, "pinSize", nil, 6, half)
+    slider(b, 56, L["Minimap icon size"], ns.MIN_PIN_SIZE, ns.MAX_PIN_SIZE, "minimapPinSize", nil, 6 + half + 20, half)
+    check(b, 108, L["Route lines on the world map"], "mapRoute")
+    check(b, 134, L["Route on the minimap"], "minimapRoute")
     check(b, 160, L["Navigation arrow window"], "tracker")
     check(b, 186, L["Sounds"], "sound")
     check(b, 212, L["Minimap button"], "hideMinimap", true, nil, function() ns.UpdateMinimapButton() end)
