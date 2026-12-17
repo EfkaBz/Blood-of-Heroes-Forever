@@ -3,8 +3,11 @@ local ADDON, ns = ...
 local L = ns.L
 local S = ns.Skin
 
-local WIDTH = 380
+-- two columns side by side (wide rather than tall: fits a 1080p screen)
+local COL = 340
+local GAP = 24
 local PAD = 16
+local WIDTH = 2 * COL + GAP + 2 * PAD
 local INNER = WIDTH - 2 * PAD
 
 local frame
@@ -53,28 +56,31 @@ local HEADER_TOP = 46
 
 local function relayout()
   if not frame then return end
-  local h = HEADER_TOP + frame.shift + frame.topBlock
+  local cols = { 0, 0 }
   for _, sec in ipairs(sections) do
-    h = h + 22 + 6 + sec.height * sec.p + 10
+    cols[sec.col] = cols[sec.col] + 22 + 6 + sec.height * sec.p + 10
   end
-  frame:SetHeight(h + 8)
+  frame:SetHeight(HEADER_TOP + frame.shift + frame.topBlock + math.max(cols[1], cols[2]) + 8)
 end
 
-local function addSection(key, title, height, build)
-  local prev = sections[#sections]
+local function addSection(col, key, title, height, build)
+  local prev
+  for _, sec in ipairs(sections) do
+    if sec.col == col then prev = sec end
+  end
   local header = S.Section(frame.content, title)
   if prev then
     header:SetPoint("TOPLEFT", prev.body, "BOTTOMLEFT", 0, -10)
   else
-    header:SetPoint("TOPLEFT", frame.content, "TOPLEFT", 0, -frame.topBlock)
+    header:SetPoint("TOPLEFT", frame.content, "TOPLEFT", (col - 1) * (COL + GAP), -frame.topBlock)
   end
-  header:SetWidth(INNER)
+  header:SetWidth(COL)
   local body = CreateFrame("Frame", nil, frame.content)
   body:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -6)
-  body:SetSize(INNER, height)
+  body:SetSize(COL, height)
   if body.SetClipsChildren then pcall(body.SetClipsChildren, body, true) end
   build(body)
-  local sec = { header = header, body = body, height = height, p = 1 }
+  local sec = { col = col, header = header, body = body, height = height, p = 1 }
   sections[#sections + 1] = sec
   S.Foldable(header,
     function() return not ns.db.sections[key] end,
@@ -102,7 +108,7 @@ end
 local function check(body, y, label, key, invert, help, after)
   local c = S.Check(body, label, 16)
   c:SetPoint("TOPLEFT", 4, -y)
-  c:FitLabel(INNER - 40)
+  c:FitLabel(COL - 40)
   c:SetScript("OnClick", function(self)
     local on = self:GetChecked() and true or false
     if invert then on = not on end
@@ -117,7 +123,7 @@ local function check(body, y, label, key, invert, help, after)
 end
 
 local function slider(body, y, label, min, max, key, after, x, width)
-  local s = S.Slider(body, width or (INNER - 12), min, max, label, function(v)
+  local s = S.Slider(body, width or (COL - 12), min, max, label, function(v)
     if ns.db[key] ~= v then
       ns.db[key] = v
       if after then after(v) end
@@ -133,7 +139,7 @@ end
 local function stat(body, y)
   local fs = S.Text(body, 12, "text")
   fs:SetPoint("TOPLEFT", 4, -y)
-  fs:SetWidth(INNER - 8)
+  fs:SetWidth(COL - 8)
   fs:SetWordWrap(false)
   return fs
 end
@@ -215,7 +221,7 @@ local function create()
   f.topBlock = 30 + 6 + 14 + 14
 
   -- Route ------------------------------------------------------------------
-  addSection("route", L["Route"], 196, function(b)
+  addSection(1, "route", L["Route"], 196, function(b)
     local lbl = S.Text(b, 12, "text")
     lbl:SetPoint("TOPLEFT", 4, -6)
     lbl:SetText(L["Loop"])
@@ -235,11 +241,11 @@ local function create()
   end)
 
   -- Display ---------------------------------------------------------------
-  addSection("display", L["Display"], 232, function(b)
+  addSection(2, "display", L["Display"], 232, function(b)
     check(b, 4, L["Spawn icons on the world map"], "pins")
     check(b, 30, L["Spawn icons on the minimap"], "minimapPins")
     -- both icon sizes side by side
-    local half = (INNER - 12 - 20) / 2
+    local half = (COL - 12 - 20) / 2
     slider(b, 56, L["World map icon size"], ns.MIN_PIN_SIZE, ns.MAX_PIN_SIZE, "pinSize", nil, 6, half)
     slider(b, 56, L["Minimap icon size"], ns.MIN_PIN_SIZE, ns.MAX_PIN_SIZE, "minimapPinSize", nil, 6 + half + 20, half)
     check(b, 108, L["Route lines on the world map"], "mapRoute")
@@ -249,8 +255,8 @@ local function create()
     check(b, 212, L["Minimap button"], "hideMinimap", true, nil, function() ns.UpdateMinimapButton() end)
   end)
 
-  -- Statistics --------------------------------------------------------------
-  addSection("stats", L["Statistics"], 150, function(b)
+  -- Statistics (under the route, left column) -------------------------------
+  addSection(1, "stats", L["Statistics"], 150, function(b)
     f.sSession = stat(b, 4)
     f.sChecked = stat(b, 24)
     f.sTotal = stat(b, 44)
