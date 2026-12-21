@@ -108,7 +108,6 @@ local function acquirePin()
   local pin = tremove(pinPool)
   if not pin then
     pin = CreateFrame("Button", nil, holder)
-    pin:SetFrameStrata("TOOLTIP")
     pin.glow = pin:CreateTexture(nil, "BACKGROUND")
     pin.glow:SetTexture(ns.MEDIA .. "Glow")
     pin.glow:SetBlendMode("ADD")
@@ -265,11 +264,10 @@ local function draw(mapID, w, h)
   -- pins
   if onMap and db.pins then
     local size = ns.PinSize()
-    local level = 100
+    local level = holder:GetFrameLevel() + 1
     for _, s in ipairs(ns.Spots()) do
       local x, y = mapXY(s, mapID)
       if x and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
-        level = level + 1
         local pin = acquirePin()
         pin.spot = s
         pin:SetFrameLevel(level)
@@ -285,7 +283,7 @@ local function draw(mapID, w, h)
         pin:ClearAllPoints()
         pin:SetPoint("CENTER", canvas, "TOPLEFT", x * w, -y * h)
         pin:Show()
-        if isTarget then pin:SetFrameLevel(level + 400) end
+        if isTarget then pin:SetFrameLevel(level + 2) end
       end
     end
   end
@@ -392,9 +390,8 @@ function ns.RefreshMap(force)
   canvas = getCanvas()
   if not canvas then return end
   if not holder then
+    -- (the map's own strata: above its icons, under menus and tooltips)
     holder = CreateFrame("Frame", nil, canvas)
-    holder:SetFrameStrata("TOOLTIP")
-    holder:SetFrameLevel(90)
     ring = holder:CreateTexture(nil, "OVERLAY", nil, 3)
     ring:SetTexture(ns.MEDIA .. "Ring")
     ring:SetBlendMode("ADD")
@@ -402,6 +399,7 @@ function ns.RefreshMap(force)
     holder:SetScript("OnUpdate", function(_, e) animate(e) end)
   end
   if holder:GetParent() ~= canvas then holder:SetParent(canvas) end
+  holder:SetFrameLevel(canvas:GetFrameLevel() + 1000)
   holder:SetAllPoints(canvas)
   holder:Show()
 

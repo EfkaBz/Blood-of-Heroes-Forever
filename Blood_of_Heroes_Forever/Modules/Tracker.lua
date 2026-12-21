@@ -176,11 +176,16 @@ end
 function ns.RefreshTracker()
   local want = ns.RouteOn() and ns.db.tracker
   if not want then
-    if tracker and tracker:IsShown() then S.AnimateClose(tracker, 0, 10) end
+    if tracker and tracker:IsShown() and not tracker.closing then
+      tracker.closing = true -- (cleared when the animation hides it)
+      S.AnimateClose(tracker, 0, 10)
+    end
     return
   end
   tracker = tracker or create()
-  if not tracker:IsShown() then
+  -- (restarted while it was closing: opening again replaces the closing animation)
+  if not tracker:IsShown() or tracker.closing then
+    tracker.closing = nil
     tracker:Show()
     S.AnimateOpen(tracker, 0, 10)
   end

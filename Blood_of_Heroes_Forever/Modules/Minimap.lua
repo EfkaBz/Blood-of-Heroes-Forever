@@ -4,7 +4,8 @@
 local _, ns = ...
 local L = ns.L
 
-local UPDATE_EVERY = 0.04
+local UPDATE_EVERY = 0.04  -- while the route runs (flowing dots, pulsing target)
+local IDLE_EVERY = 0.25    -- route off: only the spawn icons follow you
 local MAX_DOTS = 180
 
 -- minimap diameter in yards for each zoom level
@@ -205,7 +206,7 @@ function ns.InitMinimap()
   layer:SetScript("OnUpdate", function(_, e)
     clock = clock + e
     elapsed = elapsed + e
-    if elapsed < UPDATE_EVERY then return end
+    if elapsed < (ns.RouteOn() and UPDATE_EVERY or IDLE_EVERY) then return end
     elapsed = 0
     ns.RefreshMinimap()
   end)

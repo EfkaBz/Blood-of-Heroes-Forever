@@ -16,8 +16,20 @@ local tourKey
 local idx = 1            -- target spot in the loop
 local startIdx = 1       -- where this lap started (progress)
 local laps = 0
-local session = { looted = 0, start = nil, checked = 0 }
+-- time counts only while the route runs: elapsed = finished stretches, since = start of the current one
+local session = { looted = 0, checked = 0, elapsed = 0, since = nil }
 ns.Session = session
+
+local function timerStart()
+  if not session.since then session.since = GetTime() end
+end
+
+local function timerStop()
+  if session.since then
+    session.elapsed = session.elapsed + (GetTime() - session.since)
+    session.since = nil
+  end
+end
 
 local function dist(a, b)
   local dx, dy = a.x - b.x, a.y - b.y
@@ -213,14 +225,19 @@ end
 local function dir() return ns.db.reverse and -1 or 1 end
 local function wrap(i) local n = #tour return ((i - 1) % n) + 1 end
 
--- next spot of the loop after i that isn't checked (or simply the next one when all are)
+-- next spot of the loop after i that isn't checked (when all are: the one back the soonest)
 local function nextOpen(i)
   local n = #tour
   for k = 1, n do
     local j = wrap(i + k * dir())
     if not ns.IsChecked(tour[j]) then return j end
   end
-  return wrap(i + dir())
+  local best, bestLeft
+  for j, s in ipairs(tour) do
+    local left = ns.CheckedLeft(s) or 0
+    if not bestLeft or left < bestLeft then best, bestLeft = j, left end
+  end
+  return best or wrap(i + dir())
 end
 
 local function nearestIndex(cont, px, py, openOnly)
@@ -283,13 +300,14 @@ function ns.StartRoute()
     return
   end
   ns.db.routeOn = true
-  session.start = session.start or GetTime()
+  timerStart()
   ns.BuildRoute()
   ns.Print(L["route started: %d spots, %d yards per lap."]:format(#tour, floor(tourLength(tour))))
 end
 
 function ns.StopRoute()
   ns.db.routeOn = false
+  timerStop()
   ns.Refresh()
 end
 
@@ -371,9 +389,12 @@ local function update()
       if s == tour[idx] then reached = true end
     end
   end
-  if reached then
-    ns.PlaySound("MAP_PING")
-    setTarget(nextOpen(idx))
+  if reached then ns.PlaySound("MAP_PING") end
+  -- the target was reached, or checked some other way (right-click on its icon, loot):
+  -- move on, or the route would wait on a greyed-out spot until its cooldown ends
+  local j = ns.IsChecked(tour[idx]) and nextOpen(idx) or idx
+  if j ~= idx then
+    setTarget(j)
   elseif changed then
     ns.Refresh()
   end
@@ -419,12 +440,12 @@ local function onLoot(msg)
       if not isBloodOfHeroes(link) then return end
       count = tonumber(count) or 1
       session.looted = session.looted + count
-      session.start = session.start or GetTime()
       ns.db.stats.total = (ns.db.stats.total or 0) + count
       -- the spot it came from: the nearest one
       local cont, px, py = ns.PlayerWorldPos()
+      local best, bestD
       if cont then
-        local here, best, bestD = { x = px, y = py }
+        local here = { x = px, y = py }
         for _, s in ipairs(ns.Spots()) do
           if s.cont == cont then
             local d = dist(here, s)
@@ -433,12 +454,14 @@ local function onLoot(msg)
         end
         if best and bestD <= LOOT_YARDS then
           ns.db.loots[best.key] = (ns.db.loots[best.key] or 0) + count
+          if not ns.IsChecked(best) then session.checked = session.checked + 1 end
           ns.db.checked[best.key] = time()
-          local z = best.group
-          ns.db.stats[z] = (ns.db.stats[z] or 0) + count
           if ns.RouteOn() and tour[idx] == best then setTarget(nextOpen(idx)) end
         end
       end
+      -- West / East always add up to the total: the zone you are in, else the nearest spot's
+      local z = ns.ZoneGroup(ns.PlayerMap()) or (best and best.group)
+      if z then ns.db.stats[z] = (ns.db.stats[z] or 0) + count end
       ns.PlaySound("LOOT_WINDOW_COIN_SOUND")
       if ns.FlashTracker then ns.FlashTracker() end
       ns.Refresh()
@@ -447,20 +470,22 @@ local function onLoot(msg)
   end
 end
 
--- looted per hour since the first route start / loot of this session
+-- time the route has run this session (seconds)
+function ns.SessionTime()
+  return session.elapsed + (session.since and (GetTime() - session.since) or 0)
+end
+
+-- looted per hour of route this session
 function ns.LootRate()
-  if not session.start then return 0 end
-  local hours = (GetTime() - session.start) / 3600
+  local hours = ns.SessionTime() / 3600
   if hours < 1 / 60 then return 0 end
   return session.looted / hours
 end
 
-function ns.SessionTime()
-  return session.start and (GetTime() - session.start) or 0
-end
 
 function ns.ResetStats()
-  session.looted, session.checked, session.start = 0, 0, ns.db.routeOn and GetTime() or nil
+  session.looted, session.checked, session.elapsed = 0, 0, 0
+  session.since = ns.db.routeOn and GetTime() or nil
   ns.db.stats = { total = 0 }
   wipe(ns.db.loots)
   ns.Refresh()
@@ -508,7 +533,7 @@ function ns.InitRoute()
   if ns.db.routeOn then
     C_Timer.After(1, function()
       if ns.db.routeOn then
-        session.start = session.start or GetTime()
+        timerStart()
         ns.BuildRoute()
       end
     end)
