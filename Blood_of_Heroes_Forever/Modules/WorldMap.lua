@@ -46,6 +46,23 @@ local function getCanvas()
   end
 end
 
+-- frame level of our layer: above all of the map's own layers. The explored terrain is drawn at
+-- canvas + 2000 and up (OpenMap's stitched art just over it): anything lower is hidden under it
+local function plain(v)
+  return type(v) == "number" and not (issecretvalue and issecretvalue(v)) and v or nil
+end
+
+local function layerLevel()
+  local level = (plain(canvas:GetFrameLevel()) or 0) + 2600
+  local manager = WorldMapFrame.GetPinFrameLevelsManager and WorldMapFrame:GetPinFrameLevelsManager()
+  if manager and manager.GetValidFrameLevel then
+    local ok, top = pcall(manager.GetValidFrameLevel, manager, "PIN_FRAME_LEVEL_TOPMOST", 1000)
+    top = ok and plain(top)
+    if top and top + 1 > level then level = top + 1 end
+  end
+  return math.min(level, 8900) -- (under the map addons' menus, from 9000)
+end
+
 -- 0-1 position of a spot on a map, or nil
 local function mapXY(spot, mapID)
   if spot.zone == mapID then return spot.mx / 100, spot.my / 100 end
@@ -264,7 +281,7 @@ local function draw(mapID, w, h)
   -- pins
   if onMap and db.pins then
     local size = ns.PinSize()
-    local level = holder:GetFrameLevel() + 1
+    local level = layerLevel() + 1
     for _, s in ipairs(ns.Spots()) do
       local x, y = mapXY(s, mapID)
       if x and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
@@ -399,7 +416,8 @@ function ns.RefreshMap(force)
     holder:SetScript("OnUpdate", function(_, e) animate(e) end)
   end
   if holder:GetParent() ~= canvas then holder:SetParent(canvas) end
-  holder:SetFrameLevel(canvas:GetFrameLevel() + 1000)
+  local level = layerLevel()
+  if plain(holder:GetFrameLevel()) ~= level then holder:SetFrameLevel(level) end
   holder:SetAllPoints(canvas)
   holder:Show()
 
