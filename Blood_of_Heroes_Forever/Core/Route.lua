@@ -366,6 +366,11 @@ function ns.DistanceTo(spot)
   if cont and spot and cont == spot.cont then return dist({ x = px, y = py }, spot) end
 end
 
+-- in flight or dead you can't loot anything: spots you pass by don't count as checked
+local function canCheck()
+  return not (UnitOnTaxi("player") or UnitIsDeadOrGhost("player"))
+end
+
 -- Live update: spots you pass close to are checked; the target moves on --
 local function update()
   if not ns.RouteOn() then return end
@@ -381,8 +386,9 @@ local function update()
 
   local here, r = { x = px, y = py }, ns.db.radius or 35
   local changed, reached = false, false
+  local active = canCheck()
   for _, s in ipairs(tour) do
-    if s.cont == cont and not ns.IsChecked(s) and dist(here, s) <= r then
+    if active and s.cont == cont and not ns.IsChecked(s) and dist(here, s) <= r then
       ns.db.checked[s.key] = time()
       session.checked = session.checked + 1
       changed = true
