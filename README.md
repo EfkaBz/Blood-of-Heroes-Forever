@@ -34,7 +34,7 @@ Blood of Heroes shows where Blood of Heroes can spawn in the Western and Eastern
 - **Line pathing:** the route walks around the mountains instead of cutting through them.
 - **World map:** spawn pins, the loop with animated chevrons, and your path to the next spot.
 - **Minimap:** spawn pins and a flowing trail toward the next spot.
-- **Navigation window:** an arrow toward the next spot (green when you face it), walking distance, lap progress, Skip / Reverse / Nearest.
+- **Navigation window:** an arrow toward the next spot (green when you face it), walking distance, lap progress, Skip / Reverse / Nearest. Background and border opacity are adjustable, down to showing only the content.
 - **Checked spots:** greyed out and skipped for a few minutes once you pass by.
 - **Statistics:** looted per session, rate per hour, best spots.
 - **Two themes:** Forever (the game's interface, by default) or Default (custom look).
@@ -74,7 +74,7 @@ Blood of Heroes affiche les endroits où le Sang des héros peut apparaître dan
 - **Line pathing :** la route contourne les montagnes au lieu de les traverser.
 - **Carte du monde :** les points, la boucle avec des chevrons animés, et votre chemin vers le prochain point.
 - **Minicarte :** les points et une traînée animée vers le prochain point.
-- **Fenêtre de navigation :** une flèche vers le prochain point (verte quand vous lui faites face), distance à pied, progression du tour, Passer / Inverser / Plus proche.
+- **Fenêtre de navigation :** une flèche vers le prochain point (verte quand vous lui faites face), distance à pied, progression du tour, Passer / Inverser / Plus proche. L'opacité du fond et de la bordure est réglable, jusqu'à ne garder que le contenu.
 - **Points vérifiés :** grisés et sautés quelques minutes une fois passés.
 - **Statistiques :** ramassés par session, taux par heure, meilleurs points.
 - **Deux thèmes :** Forever (l'interface du jeu, par défaut) ou Par défaut (look personnalisé).

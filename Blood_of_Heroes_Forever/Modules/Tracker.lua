@@ -81,9 +81,7 @@ local function create()
   local f = CreateFrame("Frame", "BloodOfHeroesForeverTracker", UIParent)
   f:SetSize(300, 122)
   f:SetFrameStrata("MEDIUM")
-  S.Shadow(f, 12, 0.5, { 0.85, 0.18, 0.08 })
-  S.Rounded(f, 12)
-  S.EdgeGlow(f, 48, 0.15)
+  local edge = S.FadingPanel(f, 12)
   f:SetClampedToScreen(true)
   S.Draggable(f, f, function(self)
     local p, _, rp, x, y = self:GetPoint()
@@ -93,8 +91,8 @@ local function create()
   if pos then f:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4]) else f:SetPoint("TOP", 0, -140) end
   f.angle = 0
 
-  -- accent strip on the left edge
-  local strip = f:CreateTexture(nil, "ARTWORK")
+  -- accent strip on the left edge (fades with the border)
+  local strip = edge:CreateTexture(nil, "ARTWORK")
   strip:SetPoint("TOPLEFT", 1, -12)
   strip:SetPoint("BOTTOMLEFT", 1, 12)
   strip:SetWidth(2)
@@ -183,6 +181,7 @@ function ns.RefreshTracker()
     return
   end
   tracker = tracker or create()
+  tracker:SetPanelAlpha(ns.db.trackerBg / 100, ns.db.trackerBorder / 100)
   -- (restarted while it was closing: opening again replaces the closing animation)
   if not tracker:IsShown() or tracker.closing then
     tracker.closing = nil

@@ -131,7 +131,10 @@ local function slider(body, y, label, min, max, key, after, x, width)
     end
   end)
   s:SetPoint("TOPLEFT", x or 6, -(y + 18))
-  s.refresh = function() s:SetValue(ns.db[key]) end
+  s.refresh = function()
+    s:SetValue(ns.db[key])
+    s.value:SetText(ns.db[key]) -- (a value of 0 may not fire OnValueChanged on a new slider)
+  end
   controls[#controls + 1] = s
   return s
 end
@@ -241,7 +244,7 @@ local function create()
   end)
 
   -- Display ---------------------------------------------------------------
-  addSection(2, "display", L["Display"], 232, function(b)
+  addSection(2, "display", L["Display"], 284, function(b)
     check(b, 4, L["Spawn icons on the world map"], "pins")
     check(b, 30, L["Spawn icons on the minimap"], "minimapPins")
     -- both icon sizes side by side
@@ -251,8 +254,16 @@ local function create()
     check(b, 108, L["Route lines on the world map"], "mapRoute")
     check(b, 134, L["Route on the minimap"], "minimapRoute")
     check(b, 160, L["Navigation arrow window"], "tracker")
-    check(b, 186, L["Sounds"], "sound")
-    check(b, 212, L["Minimap button"], "hideMinimap", true, nil, function() ns.UpdateMinimapButton() end)
+    -- opacity of that window, side by side
+    local help = L["Navigation window. With both at 0, only its content stays visible (texts, icon, arrow, buttons)."]
+    local bg = slider(b, 186, L["Background opacity (%)"], 0, 100, "trackerBg", nil, 6, half)
+    local border = slider(b, 186, L["Border opacity (%)"], 0, 100, "trackerBorder", nil, 6 + half + 20, half)
+    for _, s in ipairs({ bg, border }) do
+      s:SetValueStep(5)
+      tip(s, help)
+    end
+    check(b, 238, L["Sounds"], "sound")
+    check(b, 264, L["Minimap button"], "hideMinimap", true, nil, function() ns.UpdateMinimapButton() end)
   end)
 
   -- Statistics (under the route, left column) -------------------------------

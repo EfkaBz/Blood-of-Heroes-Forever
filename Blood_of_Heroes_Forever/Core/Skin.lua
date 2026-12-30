@@ -83,6 +83,10 @@ local SMALL = { -- small panels (route tracker, alerts, tabs, menus): dark dialo
   tile = true, tileSize = 32, edgeSize = 16,
   insets = { left = 4, right = 4, top = 4, bottom = 4 },
 }
+-- the same panel in two halves, to fade each one on its own (S.FadingPanel)
+local SMALL_FILL = { bgFile = SMALL.bgFile, tile = true, tileSize = SMALL.tileSize,
+  edgeSize = SMALL.edgeSize, insets = SMALL.insets }
+local SMALL_EDGE = { edgeFile = SMALL.edgeFile, edgeSize = SMALL.edgeSize }
 local SLIDER = {
   bgFile = "Interface\\Buttons\\UI-SliderBar-Background",
   edgeFile = "Interface\\Buttons\\UI-SliderBar-Border",
@@ -300,6 +304,25 @@ function S.Shadow(f, size, alpha, col)
   return holder
 end
 
+local function roundFill(f, r, top, bottom)
+  -- textures: radius 12 in a 16px margin
+  for _, t in pairs(slice9(f, MEDIA .. "RoundFill", 64, 16, r * 16 / 12, "BACKGROUND", -7)) do
+    if t.row == "TOP" then t:SetVertexColor(color(top))
+    elseif t.row == "BOTTOM" then t:SetVertexColor(color(bottom))
+    else gradient(t, top, bottom, false, true) end
+  end
+end
+
+local function roundEdge(f, r, border)
+  f.borders = {}
+  for _, t in pairs(slice9(f, MEDIA .. "RoundEdge", 64, 16, r * 16 / 12, "BORDER", 1)) do
+    t.isCorner = true
+    f.borders[#f.borders + 1] = t
+  end
+  f.SetBorderColor = setBorderColor
+  f:SetBorderColor(color(border))
+end
+
 -- rounded box (radius r): vertical gradient (top, bottom) and a 1px border, both from
 -- pre-drawn rounded textures so the corners line up exactly
 function S.Rounded(f, r, top, bottom, border)
@@ -308,20 +331,42 @@ function S.Rounded(f, r, top, bottom, border)
     backdrop(f, SMALL, { 1, 1, 1, 1 }, border or { 1, 1, 1, 1 })
     return f
   end
-  local cs = r * 16 / 12 -- textures: radius 12 in a 16px margin
-  for _, t in pairs(slice9(f, MEDIA .. "RoundFill", 64, 16, cs, "BACKGROUND", -7)) do
-    if t.row == "TOP" then t:SetVertexColor(color(top))
-    elseif t.row == "BOTTOM" then t:SetVertexColor(color(bottom))
-    else gradient(t, top, bottom, false, true) end
-  end
-  f.borders = {}
-  for _, t in pairs(slice9(f, MEDIA .. "RoundEdge", 64, 16, cs, "BORDER", 1)) do
-    t.isCorner = true
-    f.borders[#f.borders + 1] = t
-  end
-  f.SetBorderColor = setBorderColor
-  f:SetBorderColor(color(border or C.trim))
+  roundFill(f, r, top, bottom)
+  roundEdge(f, r, border or C.trim)
   return f
+end
+
+-- small rounded panel whose background and border fade separately: each one is a frame of its
+-- own under f (a frame's alpha multiplies its textures', gradients included), so the content of
+-- f stays fully visible. Returns the border's frame (for extra border art);
+-- f:SetPanelAlpha(bg, border) sets both opacities, 0-1
+function S.FadingPanel(f, r)
+  local level = f:GetFrameLevel() + 3 -- room for the halo, the background and the border
+  f:SetFrameLevel(level)
+  local function layer(below)
+    local h = CreateFrame("Frame", nil, f)
+    h:SetAllPoints()
+    h:SetFrameLevel(level - below)
+    return h
+  end
+  local bg, edge = layer(2), layer(1)
+  if S.FOREVER then
+    backdrop(bg, SMALL_FILL)
+    backdrop(edge, SMALL_EDGE)
+  else
+    roundFill(bg, r, C.bg1, C.bg2)
+    S.EdgeGlow(bg, 48, 0.15)
+    roundEdge(edge, r, C.trim)
+  end
+  local halo = S.Shadow(f, 12, 0.5, { 0.85, 0.18, 0.08 })
+  halo:SetFrameLevel(level - 3)
+  function f:SetPanelAlpha(bgAlpha, borderAlpha)
+    bg:SetAlpha(bgAlpha)
+    edge:SetAlpha(borderAlpha)
+    -- the halo also runs under the panel: it would show through a clear background
+    halo:SetAlpha(bgAlpha * borderAlpha)
+  end
+  return edge
 end
 
 -- line fading out on both sides (gold in the middle)
@@ -1025,7 +1070,7 @@ function S.Slider(parent, width, min, max, label, onChange)
     self.value:SetText(value)
     onChange(value)
   end)
-  s:SetScript("OnMouseWheel", function(self, d) self:SetValue(self:GetValue() + d) end)
+  s:SetScript("OnMouseWheel", function(self, d) self:SetValue(self:GetValue() + d * self:GetValueStep()) end)
   return s
 end
 
