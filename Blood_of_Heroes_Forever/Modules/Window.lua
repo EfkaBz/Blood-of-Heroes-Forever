@@ -207,6 +207,7 @@ local function create()
   theme:SetPoint("RIGHT", f.corner, "LEFT", -8, 0)
   local lang = languageSelector(f.titleBar)
   lang:SetPoint("RIGHT", theme, "LEFT", -6, 0)
+  ns.BugButton(f.titleBar):SetPoint("RIGHT", lang, "LEFT", -6, 0)
 
   local content = CreateFrame("Frame", nil, f)
   content:SetPoint("TOPLEFT", PAD, -(HEADER_TOP + f.shift))

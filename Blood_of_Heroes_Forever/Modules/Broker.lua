@@ -116,6 +116,8 @@ SlashCmdList.BLOODOFHEROESFOREVER = function(msg)
     ns.Refresh()
   elseif msg == "route" or msg == "start" then
     if not ns.db.routeOn then ns.StartRoute() end
+  elseif msg == "bug" then
+    ns.ReportBug()
   elseif msg == "stop" then
     ns.StopRoute()
   elseif msg == "skip" then
@@ -134,7 +136,7 @@ SlashCmdList.BLOODOFHEROESFOREVER = function(msg)
     ns.db.pins = false; ns.Refresh()
   elseif msg == "help" then
     ns.Print("/boh - " .. L["open the window"])
-    ns.Print("/boh route | stop | skip | reverse | nearest | zone | both | reset | on | off | size N")
+    ns.Print("/boh route | stop | skip | reverse | nearest | zone | both | reset | on | off | size N | bug")
     ns.Print("/boh version [on|off] - " .. L["new version alert"])
   else
     ns.ToggleWindow()
